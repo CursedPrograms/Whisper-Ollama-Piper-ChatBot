@@ -65,11 +65,11 @@ Or `./run.sh`, which makes a virtual environment (`psdenv/`) first. Speak when i
 | | NVIDIA | AMD |
 |---|---|---|
 | Ollama (her thinking) | the GPU | the GPU (Ollama supports Radeon RX 6000 and newer) |
-| Whisper in `main.py` | PyTorch on CUDA | Linux: PyTorch's ROCm build. Windows: whisper.cpp on **Vulkan** |
+| Whisper in `main.py` | whisper.cpp on **Vulkan** (or PyTorch on CUDA) | whisper.cpp on **Vulkan** (or PyTorch's ROCm build on Linux) |
 | Whisper in `jenny.exe` | Vulkan or CUDA, built in | Vulkan, built in |
 
-`WhisperEngine: auto` picks for you: PyTorch when it has a GPU, otherwise whisper.cpp's `whisper-server`
-when it's built (on the GPU through Vulkan), otherwise PyTorch on the processor. Build `whisper-server`
+`WhisperEngine: auto` picks for you: whisper.cpp's `whisper-server` when it's built (on the GPU through
+Vulkan, NVIDIA and AMD alike: on an RTX 2060 about 4x faster than PyTorch on CUDA), otherwise PyTorch. Build `whisper-server`
 (and download its model into `models/`) with:
 
 ```bash

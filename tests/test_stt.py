@@ -60,10 +60,11 @@ class Started:
 
 
 @pytest.mark.parametrize("engine,device,torch_gpu,built,want", [
-    ("auto", "auto", True, True, "torch-cuda"),     # NVIDIA (or AMD with ROCm PyTorch on Linux)
+    ("auto", "auto", True, True, "cpp-gpu"),        # NVIDIA: whisper.cpp on Vulkan, ~4x faster than PyTorch CUDA
     ("auto", "auto", False, True, "cpp-gpu"),       # AMD on Windows: whisper.cpp on Vulkan
-    ("auto", "auto", False, False, "torch-cpu"),    # not built yet
-    ("auto", "cpu", False, True, "torch-cpu"),
+    ("auto", "auto", True, False, "torch-cuda"),    # not built: PyTorch on the GPU (CUDA, or ROCm on Linux)
+    ("auto", "auto", False, False, "torch-cpu"),    # not built, no GPU PyTorch
+    ("auto", "cpu", False, True, "cpp-cpu"),
     ("whispercpp", "cpu", True, True, "cpp-cpu"),
     ("whispercpp", "auto", True, True, "cpp-gpu"),
     ("whispercpp", "auto", True, False, "torch-cuda"),

@@ -3,10 +3,10 @@ Jenny's ears: Whisper on NVIDIA, AMD or the processor.
 
 config.json -> Config.Jenny:
     WhisperModel   tiny, base, small, medium, large-v3, turbo (.en versions too)     default tiny
-    WhisperEngine  auto        PyTorch on a GPU it can use (CUDA on NVIDIA; ROCm on AMD under Linux);
-                               otherwise whisper.cpp's whisper-server when it's built - on the GPU
-                               through Vulkan, so AMD and Intel on Windows too; otherwise PyTorch on
-                               the processor
+    WhisperEngine  auto        whisper.cpp's whisper-server when it's built - on the GPU through Vulkan,
+                               NVIDIA, AMD and Intel alike (on an RTX 2060 about 4x faster than PyTorch
+                               CUDA); otherwise PyTorch (CUDA on NVIDIA, ROCm on AMD under Linux, or
+                               the processor)
                    torch       always PyTorch (openai-whisper)
                    whispercpp  always whisper.cpp (Vulkan, CUDA or the processor, as it was built)
     WhisperDevice  auto | gpu | cpu                                                   default auto
@@ -140,7 +140,7 @@ def load(settings):
     import importlib.util
     have_whisper = importlib.util.find_spec("whisper") is not None   # openai-whisper (jenny.exe users may not have it)
     gpu_torch = not cpu_only and have_whisper and torch_gpu()
-    if engine == "whispercpp" or (engine == "auto" and (not have_whisper or (not cpu_only and not gpu_torch))):
+    if engine in ("whispercpp", "auto"):
         exe, weights = server_exe(), os.path.join(MODELS_DIR, ggml_file(model))
         if exe and os.path.isfile(weights):
             try:
