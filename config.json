@@ -11,7 +11,11 @@
         "Model": "phi3:mini",
         "MicDevice": "plughw:1,0",
         "SpeakerDevice": "plughw:2,0",
-        "RecordSeconds": 4
+        "RecordSeconds": 4,
+        "WhisperModel": "tiny",
+        "WhisperEngine": "auto",
+        "WhisperDevice": "auto",
+        "GpuLayers": -1
       }
     }
   }

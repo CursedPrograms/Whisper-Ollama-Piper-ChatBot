@@ -41,6 +41,9 @@ MODEL          = jenny.get("Model", "phi3:mini")
 MIC_DEVICE     = jenny.get("MicDevice", "plughw:1,0")
 SPEAKER_DEVICE = jenny.get("SpeakerDevice", "plughw:2,0")
 RECORD_SECONDS = int(jenny.get("RecordSeconds", 4))
+# GpuLayers: how many of the model's layers Ollama puts on the GPU. Left out (or -1): Ollama decides,
+# which uses the whole card on NVIDIA and AMD alike. Set a number only to keep VRAM free for something else.
+GPU_LAYERS     = int(jenny.get("GpuLayers", -1))
 OLLAMA_URL     = "http://localhost:11434/api/generate"
 SAMPLE_RATE    = 16000
 CHANNELS       = 1
@@ -85,7 +88,7 @@ def startup_banner():
         "[bold cyan]ComCentre v2.3[/bold cyan]\n"
         "[dim]Jenny — Local AI Voice Assistant[/dim]\n\n"
         f"[green]LLM:[/green]      {MODEL}\n"
-        f"[green]STT:[/green]      Whisper tiny\n"
+        f"[green]STT:[/green]      Whisper {jenny.get('WhisperModel', 'tiny')} ({jenny.get('WhisperEngine', 'auto')})\n"
         f"[green]Piper:[/green]    {'[green]' + PIPER_BIN + '[/green]' if piper_ok else '[red]NOT FOUND — pip install piper-tts[/red]'}\n"
         f"[green]Voice:[/green]    {'[green]' + os.path.basename(VOICE_MODEL) + '[/green]' if voice_ok else '[red]NOT FOUND — add .onnx to voices/[/red]'}\n"
         f"[green]Mic:[/green]      {MIC_DEVICE}\n"
@@ -160,12 +163,14 @@ def check_audio_levels():
 _whisper_model = None
 
 def get_whisper():
+    """Whisper on NVIDIA, AMD or the processor: WhisperModel, WhisperEngine, WhisperDevice (scripts/stt.py)."""
     global _whisper_model
     if _whisper_model is None:
         console.print("[dim]Loading Whisper...[/dim]")
-        import whisper
-        _whisper_model = whisper.load_model("tiny", device="cpu")
-        console.print("[green]✓[/green] Whisper ready")
+        sys.path.insert(0, os.path.join(BASE_DIR, "scripts"))
+        import stt
+        _whisper_model, desc = stt.load(jenny)
+        console.print(f"[green]✓[/green] {desc}")
     return _whisper_model
 
 def transcribe():
@@ -173,7 +178,7 @@ def transcribe():
         return None
     try:
         model  = get_whisper()
-        result = model.transcribe(AUDIO_FILE, language="en", fp16=False)
+        result = model.transcribe(AUDIO_FILE, language="en", fp16=False)   # fp16 off: same answers on every card
         text   = result["text"].strip()
         return text if text else None
     except Exception as e:
@@ -198,9 +203,10 @@ def ask_llm(prompt, history):
             "options": {
                 "temperature": 0.7,
                 "num_predict": 150,
-                "num_gpu": 20,
             }
         }
+        if GPU_LAYERS >= 0:
+            payload["options"]["num_gpu"] = GPU_LAYERS
 
         try:
             r = requests.post(OLLAMA_URL, json=payload, timeout=120)

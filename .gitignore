@@ -164,3 +164,11 @@ audio/
 voices/*.onnx
 voices/*.onnx.json
 psdenv/
+
+# built and downloaded by build_whisper / build_exe
+whisper.cpp/
+cpp/build/
+bin/
+models/
+audio/
+whisper-server.log

@@ -43,8 +43,9 @@
     <article class="card">
       <h2>What you need</h2>
       <ul>
-        <li>Linux with ALSA (<code>arecord</code>, <code>aplay</code>)</li>
-        <li>Python 3.9+ and ffmpeg</li>
+        <li><code>main.py</code>: Linux with ALSA (<code>arecord</code>, <code>aplay</code>), Python 3.9+ and ffmpeg</li>
+        <li><code>jenny.exe</code>: Windows or Linux, no Python needed</li>
+        <li>An NVIDIA or AMD graphics card helps; the processor works too</li>
         <li>Ollama with <code>phi3:mini</code> (or any model)</li>
         <li>A Piper voice in <code>voices/</code></li>
       </ul>
@@ -55,6 +56,17 @@
 ollama pull phi3:mini
 python main.py</code></pre>
       <p>Say <b>goodbye</b> to stop.</p>
+    </article>
+    <article class="card">
+      <h2>One program</h2>
+      <pre><code>build_exe.bat
+bin\jenny.exe --selftest
+bin\jenny.exe</code></pre>
+      <p>The C++ Jenny: Whisper built in, on Vulkan (NVIDIA and AMD), CUDA or the processor.</p>
+    </article>
+    <article class="card">
+      <h2>NVIDIA and AMD</h2>
+      <p>Ollama runs on either card. Whisper uses PyTorch on NVIDIA (ROCm on AMD under Linux) and whisper.cpp on Vulkan otherwise: <code>build_whisper.bat</code>.</p>
     </article>
     <article class="card">
       <h2>Make it yours</h2>
