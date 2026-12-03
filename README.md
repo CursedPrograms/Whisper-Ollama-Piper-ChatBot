@@ -47,7 +47,7 @@ mic --> Whisper (GPU: NVIDIA or AMD, or CPU) --text--> Ollama (phi3:mini) --text
 ## What you need
 - **`main.py`: Linux** with ALSA (`arecord` / `aplay`, from `alsa-utils`); written for a Raspberry Pi-style
   setup. **`jenny.exe`**: Windows or Linux.
-- **Python 3.9+** and **ffmpeg** (Whisper uses it).
+- **Python 3.10+** and **ffmpeg** (Whisper uses it).
 - **Ollama** running (`ollama serve`) with the model pulled: `ollama pull phi3:mini`.
 - A **Piper voice**: an `.onnx` file and its `.onnx.json` in `voices/` (e.g. `en_US-amy-medium` from
   [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices)).
